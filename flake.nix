@@ -16,30 +16,17 @@
       });
     in
     {
-      devShells = forEachSupportedSystem ({ pkgs, ... }: {
-        default = pkgs.mkShell {
-          packages = with pkgs; [
-            rustup
-            gdb
-            pkg-config
-
-            # formatting this flake
-            nixpkgs-fmt
-          ];
-        };
-      });
-
       packages = forEachSupportedSystem ({ pkgs, ... }: {
-        default = pkgs.rustPlatform.buildRustPackage {
-          pname = "nixos-needsreboot";
-          version = "0.2.2";
-          src = ./.;
+        default = pkgs.writeShellApplication rec {
+          name = "nixos-needsreboot";
 
-          cargoHash = "sha256-tGal1sukWnxUeD62u+QTF1fYq3YXuYjm/kKmIPDHzwk=";
+          runtimeInputs = [pkgs.coreutils];
+
+          text = builtins.readFile ./${name}.sh;
 
           meta = with nixpkgs.lib; {
             license = licenses.gpl2Only;
-            mainProgram = "nixos-needsreboot";
+            mainProgram = name;
           };
         };
       });
