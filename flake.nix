@@ -6,17 +6,13 @@
   outputs = { self, nixpkgs, ... }:
     let
       # helpers for producing system-specific outputs
-      supportedSystems = [
-        "aarch64-linux"
-        "riscv64-linux"
-        "x86_64-linux"
-      ];
-      forEachSupportedSystem = f: nixpkgs.lib.genAttrs supportedSystems (system: f {
-        pkgs = import nixpkgs { inherit system; };
+      supportedSystems = nixpkgs.lib.systems.flakeExposed;
+      forEachSystem = f: nixpkgs.lib.genAttrs supportedSystems (system: f {
+        pkgs = nixpkgs.legacyPackages.${system};
       });
     in
     {
-      packages = forEachSupportedSystem ({ pkgs, ... }: {
+      packages = forEachSystem ({ pkgs, ... }: {
         default = pkgs.writeShellApplication rec {
           name = "nixos-needsreboot";
 
