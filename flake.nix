@@ -16,7 +16,7 @@
         default = pkgs.writeShellApplication rec {
           name = "nixos-needsreboot";
 
-          runtimeInputs = [pkgs.coreutils];
+          runtimeInputs = [ pkgs.coreutils ];
 
           text = builtins.readFile ./${name}.sh;
 
@@ -25,6 +25,12 @@
             mainProgram = name;
           };
         };
+      });
+
+      formatter = forEachSystem ({ pkgs }: pkgs.nixpkgs-fmt);
+
+      checks = forEachSystem ({ pkgs }: {
+        build = self.packages.${pkgs.system}.default;
       });
     };
 }
