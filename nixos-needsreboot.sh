@@ -54,7 +54,7 @@ if [ "$version_changes" = "" ]; then
   echo "Reboot not required, moar uptime 😈"
   exit 2
 else
-  echo "Your kernel/systemd version changed. Reboot is advised."
+  echo -e "Your kernel/systemd version changed. \e[1mReboot is advised.\e[0m"
   echo -e "$version_changes"
   exit 0
 fi
