@@ -1,0 +1,45 @@
+name: Update Lockfile
+
+on:
+  workflow_dispatch: # manual triggers
+  schedule: # automatic updates
+    - cron: '49 17 * * 5' # every Friday at 17:49
+
+jobs:
+  nix:
+    runs-on: codeberg-medium
+    steps:
+      - name: Checkout repo
+        uses: https://code.forgejo.org/actions/checkout@main
+
+      - name: Install Nix
+        uses: https://github.com/samueldr/lix-gha-installer-action@latest
+
+      - name: Setup Nix cache
+        uses: https://github.com/nix-community/cache-nix-action@main
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Update Flake inputs
+        run: nix flake update --commit-lock-file
+        env:
+          GIT_AUTHOR_NAME: CI Deployment Bot
+          GIT_COMMITTER_NAME: CI Deployment Bot
+          EMAIL: ci@noreply.codeberg.org
+
+      - name: Check for changes
+        run: |
+          if [ "$(git rev-parse HEAD)" = "${FORGEJO_SHA}" ]; then
+            echo "changed=false" | tee -a "$FORGEJO_ENV"
+          else
+            echo "changed=true" | tee -a "$FORGEJO_ENV"
+          fi
+
+      - name: Run nix flake check
+        if: env.changed == 'true'
+        run: nix flake check
+
+      - name: Push updated lockfile
+        if: env.changed == 'true'
+        run: git push
