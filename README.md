@@ -34,7 +34,7 @@ nixos-needsreboot [/path/to/different-system]
   system.activationScripts = {
     nixos-needsreboot = {
       supportsDryActivation = true;
-      text = "${lib.getExe nixos-needsreboot.packages.${pkgs.system}.default} \"$systemConfig\" || true";
+      text = "${lib.getExe nixos-needsreboot.packages.${pkgs.stdenv.hostPlatform.system}.default} \"$systemConfig\" || true";
     };
   };
 ```
