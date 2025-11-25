@@ -31,6 +31,15 @@
 
       checks = forEachSystem ({ pkgs }: {
         build = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        formatting = pkgs.runCommandLocal "fmt-check"
+          {
+            src = ./.;
+            nativeBuildInputs = [ pkgs.nixpkgs-fmt ];
+          } ''
+          cd "$src"
+          nixpkgs-fmt --check .
+          mkdir $out
+        '';
       });
     };
 }
