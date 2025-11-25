@@ -7,7 +7,7 @@ on:
 
 jobs:
   nix:
-    runs-on: codeberg-medium
+    runs-on: codeberg-small-lazy
     steps:
       - name: Checkout repo
         uses: https://code.forgejo.org/actions/checkout@main
