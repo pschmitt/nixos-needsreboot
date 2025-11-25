@@ -15,12 +15,6 @@ jobs:
       - name: Install Nix
         uses: https://github.com/samueldr/lix-gha-installer-action@latest
 
-      - name: Setup Nix cache
-        uses: https://github.com/nix-community/cache-nix-action@main
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}
-
       - name: Update Flake inputs
         run: nix flake update --commit-lock-file
         env:
