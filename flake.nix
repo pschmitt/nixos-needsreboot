@@ -29,6 +29,8 @@
 
       formatter = forEachSystem ({ pkgs }: pkgs.nixpkgs-fmt);
 
-      checks = self.packages;
+      checks = forEachSystem ({ pkgs }: {
+        build = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      });
     };
 }
