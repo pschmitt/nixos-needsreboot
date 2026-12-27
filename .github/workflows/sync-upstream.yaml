@@ -1,0 +1,35 @@
+# Copies upstream's main to our `upstream` branch. Upstream being down is not an error:
+# the branch keeps what it has, and the next run tries again.
+name: sync upstream
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Sync the upstream branch
+        env:
+          UPSTREAM: https://codeberg.org/Mynacol/nixos-needsreboot.git
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in 1 2 3 4 5 6; do
+            rm -rf repo.git
+            if timeout 60 git clone --quiet --bare "$UPSTREAM" repo.git; then
+              cd repo.git
+              gh auth setup-git
+              git push "https://github.com/${GITHUB_REPOSITORY}.git" \
+                '+refs/heads/main:refs/heads/upstream'
+              echo "upstream is $(git rev-parse main)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "try $try failed"
+            sleep 30
+          done
+          echo "::warning::upstream is not reachable, nothing synced"
